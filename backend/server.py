@@ -303,6 +303,9 @@ def compute_batch_fields(batch_doc: dict) -> dict:
         pickup_date = batch_doc["pickup_date"]
         if isinstance(pickup_date, str):
             pickup_date = datetime.fromisoformat(pickup_date.replace('Z', '+00:00'))
+        elif pickup_date.tzinfo is None:
+            # If datetime is naive, assume it's UTC
+            pickup_date = pickup_date.replace(tzinfo=timezone.utc)
         days_diff = (datetime.now(timezone.utc) - pickup_date).days
         batch_doc["days_since_pickup"] = days_diff
     
@@ -312,8 +315,12 @@ def compute_batch_fields(batch_doc: dict) -> dict:
         pickup = batch_doc["pickup_date"]
         if isinstance(packaged, str):
             packaged = datetime.fromisoformat(packaged.replace('Z', '+00:00'))
+        elif packaged.tzinfo is None:
+            packaged = packaged.replace(tzinfo=timezone.utc)
         if isinstance(pickup, str):
             pickup = datetime.fromisoformat(pickup.replace('Z', '+00:00'))
+        elif pickup.tzinfo is None:
+            pickup = pickup.replace(tzinfo=timezone.utc)
         batch_doc["days_to_package"] = (packaged - pickup).days
     
     # Yield rate
